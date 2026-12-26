@@ -1,6 +1,6 @@
 /* sw.js – aplikasi tetap terbuka tanpa internet. Hanya kerangka aplikasi yang disimpan di sini;
    isi silsilah ada di IndexedDB setelah masuk, dan panggilan ke server tidak pernah disimpan. */
-const C = 'silsilah-1.6-ac87943e', A = ['./', 'index.html', 'config.js', 'font.woff2', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+const C = 'silsilah-2.0-1211a17b', A = ['./', 'index.html', 'config.js', 'font.woff2', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => Promise.all(A.map(u => fetch(u, { cache: 'reload' }).then(r => { if (!r.ok) throw new Error(u); return c.put(u, r); })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('silsilah-') && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 /* Foto dari menu Bagikan Android: disimpan dulu di perangkat (kv 'bagi'), lalu aplikasi dibuka dan mengambilnya. Tidak ada yang dikirim ke luar di sini. */
@@ -10,7 +10,7 @@ const titip = isi => new Promise((ok, no) => {
 });
 const terima = async q => { try { const f = (await q.formData()).getAll('foto').filter(x => x && x.size); if (!f.length) throw new Error('tidak ada foto'); await titip({ w: Date.now(), n: f.length, f: f.slice(0, 10) }); return Response.redirect('./#bagikan', 303); } catch (x) { console.warn('Silsilah:', x && x.message || x); return Response.redirect('./#bagikan-gagal', 303); } };
 self.addEventListener('fetch', e => {
-  const u = new URL(e.request.url); if (/\/ucapan(\.\w+|-ikon\.png)?$/.test(u.pathname)) return;   // halaman ucapan selalu dari internet
+  const u = new URL(e.request.url); if (/\/(ucapan|data)(\.\w+|-ikon\.png)?$/.test(u.pathname)) return;   // halaman ucapan dan tautan nama selalu dari internet
   if (e.request.method === 'POST' && u.origin === location.origin && u.pathname.endsWith('/bagikan')) return e.respondWith(terima(e.request)); if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   e.respondWith(caches.open(C).then(c => c.match(e.request.mode === 'navigate' ? 'index.html' : e.request, { ignoreSearch: true }).then(r => r || fetch(e.request))));
 });
@@ -30,8 +30,13 @@ async function datang() {
     if (L.length === 1) await tampil(nm(L[0]) + ' ulang tahun hari ini', 'Ketuk untuk mengirim ucapan.', 'ultah', '#ucapan=' + L[0].id, 'Kirim ucapan'); else if (L.length) await tampil(L.length + ' orang ulang tahun hari ini', L.map(nm).join(', '), 'ultah', '#pengingat', 'Kirim ucapan');
   }
   if (J.includes('usul') && h.usul) { ada = true; await tampil(h.usul + ' usulan menunggu persetujuan', 'Ketuk untuk memeriksanya.', 'usul', '#usulan'); }
+  if (J.includes('minta') && h.minta) { ada = true; await tampil(h.minta + ' permintaan akses', 'Ketuk untuk melihat siapa yang meminta.', 'minta', '#akses'); }
+  if (J.includes('buka')) { ada = true; await tampil('Nama terbuka lewat tebakan', 'Penerima tautan menebak satu nama dengan benar. Ketuk untuk melihatnya.', 'buka', '#akses'); }
+  if (J.includes('putus')) { ada = true; await tampil('Isian Anda sudah diperiksa', 'Ketuk untuk melihat hasilnya.', 'putus', '#usulan'); }
+  if (J.includes('cabang')) { ada = true; await tampil('Cabang keluarga terbuka untuk Anda', 'Ketuk untuk melihatnya di pohon.', 'cabang', '#pohon'); }
+  if (J.includes('jawab')) { ada = true; await tampil('Permintaan Anda sudah dijawab', 'Ketuk untuk membuka silsilah.', 'jawab', '#pohon'); }
   if (J.includes('contoh')) { ada = true; await tampil('Notifikasi sudah menyala', 'Nanti di sini muncul nama yang berulang tahun.', 'contoh', '#pengingat'); }
   if (!ada) await tampil('Silsilah Keluarga', 'Ada kabar baru. Ketuk untuk membukanya.', 'kabar', '#pengingat');
 }
 self.addEventListener('push', e => e.waitUntil(datang()));
-self.addEventListener('notificationclick', e => { e.notification.close(); const b = (e.notification.data || {}).buka || '#pengingat'; e.waitUntil(self.clients.matchAll({ type: 'window' }).then(L => { const c = L.find(x => !/\/ucapan(\.html)?(#|$)/.test(x.url)); if (!c) return self.clients.openWindow('./' + b); c.postMessage({ buka: b }); return c.focus(); })); });
+self.addEventListener('notificationclick', e => { e.notification.close(); const b = (e.notification.data || {}).buka || '#pengingat'; e.waitUntil(self.clients.matchAll({ type: 'window' }).then(L => { const c = L.find(x => !/\/(ucapan|data)(\.html)?(#|$)/.test(x.url)); if (!c) return self.clients.openWindow('./' + b); c.postMessage({ buka: b }); return c.focus(); })); });
