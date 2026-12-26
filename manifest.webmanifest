@@ -11,6 +11,12 @@
   "background_color": "#0f4a3c",
   "theme_color": "#0f4a3c",
   "categories": ["lifestyle", "utilities"],
+  "share_target": {
+    "action": "./bagikan",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": { "title": "judul", "text": "teks", "files": [{ "name": "foto", "accept": ["image/*"] }] }
+  },
   "shortcuts": [
     { "name": "Hubungan dua orang", "short_name": "Hubungan", "url": "./#hubungan", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "Pengingat", "url": "./#pengingat", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
