@@ -1,6 +1,6 @@
 /* sw.js – aplikasi tetap terbuka tanpa internet. Hanya kerangka aplikasi yang disimpan di sini;
    isi silsilah ada di IndexedDB setelah masuk, dan panggilan ke server tidak pernah disimpan. */
-const C = 'silsilah-2.2-9079046d', A = ['./', 'index.html', 'config.js', 'font.woff2', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+const C = 'silsilah-2.3-f7dd02a8', A = ['./', 'index.html', 'config.js', 'font.woff2', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => Promise.all(A.map(u => fetch(u, { cache: 'reload' }).then(r => { if (!r.ok) throw new Error(u); return c.put(u, r); })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('silsilah-') && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 /* Foto dari menu Bagikan Android: disimpan dulu di perangkat (kv 'bagi'), lalu aplikasi dibuka dan mengambilnya. Tidak ada yang dikirim ke luar di sini. */
@@ -32,6 +32,7 @@ async function datang() {
   if (J.includes('usul') && h.usul) { ada = true; await tampil(h.usul + ' usulan menunggu persetujuan', 'Ketuk untuk memeriksanya.', 'usul', '#usulan'); }
   if (J.includes('minta') && h.minta) { ada = true; await tampil(h.minta + ' permintaan akses', 'Ketuk untuk melihat siapa yang meminta.', 'minta', '#akses'); }
   if (J.includes('buka')) { ada = true; await tampil('Nama terbuka lewat tebakan', 'Penerima tautan menebak satu nama dengan benar. Ketuk untuk melihatnya.', 'buka', '#akses'); }
+  if (J.includes('admin')) { ada = true; await tampil('Anda sekarang admin cabang', 'Usulan di wilayah Anda bisa Anda putuskan. Ketuk untuk melihatnya.', 'admin', '#usulan'); }
   if (J.includes('putus')) { ada = true; await tampil('Isian Anda sudah diperiksa', 'Ketuk untuk melihat hasilnya.', 'putus', '#usulan'); }
   if (J.includes('cabang')) { ada = true; await tampil('Cabang keluarga terbuka untuk Anda', 'Ketuk untuk melihatnya di pohon.', 'cabang', '#pohon'); }
   if (J.includes('jawab')) { ada = true; await tampil('Permintaan Anda sudah dijawab', 'Ketuk untuk membuka silsilah.', 'jawab', '#pohon'); }
